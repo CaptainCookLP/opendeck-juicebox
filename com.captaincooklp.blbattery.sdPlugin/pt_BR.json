@@ -1,0 +1,8 @@
+{
+  "Name": "JuiceBox",
+  "Description": "Mostra a bateria dos dispositivos Bluetooth conectados em uma tecla.",
+  "com.captaincooklp.blbattery.battery": {
+    "Name": "Bateria Bluetooth",
+    "Tooltip": "Mostra o nível da bateria. Pressionar: próximo dispositivo."
+  }
+}

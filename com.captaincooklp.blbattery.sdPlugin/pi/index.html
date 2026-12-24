@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JuiceBox</title>
+<style>
+  /* Gemeinsamer Stil der Einstellungen, in allen Plugins gleich */
+  body { font: 13px system-ui, sans-serif; background: #2d2d2d; color: #c3cad6; margin: 0; }
+  section { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+  section + section { border-top: 1px solid #4a4d55; }
+  h2 { margin: 0; font-size: 13px; font-weight: 700; color: #f2f4f7; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  input:not([type=checkbox], [type=color]), select, button { width: 100%; min-height: 34px; box-sizing: border-box; padding: 6px 10px; border: 1px solid #667085; border-radius: 6px; background: #1f2127; color: #f2f4f7; font: inherit; }
+  button { background: #175cd3; border-color: #175cd3; color: #fff; font-weight: 600; cursor: pointer; }
+  button:hover { background: #1f6be8; }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid #84adff; outline-offset: 1px; }
+  a { color: #84adff; }
+  [hidden] { display: none !important; }
+  .check { display: flex; align-items: center; gap: 8px; }
+  .check input { width: 16px; height: 16px; margin: 0; accent-color: #84adff; }
+  .range { display: flex; align-items: center; gap: 8px; min-height: 34px; }
+  .range input[type=color] { width: 36px; height: 28px; padding: 2px; box-sizing: border-box; background: #1f2127; border: 1px solid #667085; border-radius: 6px; }
+  .range input[type=number] { width: 64px; }
+  .range span { min-width: 52px; }
+  .hint, .status { font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+  .hint { color: #a9b1bf; }
+  .status { display: flex; align-items: baseline; gap: 8px; }
+  .status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #98a2b3; }
+  .status.ok::before { background: #32d583; }
+  .status.fail::before { background: #f97066; }
+  .status:empty { display: none; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  ul:empty { display: none; }
+  li { display: flex; justify-content: space-between; gap: 8px; }
+  li .name { overflow-wrap: anywhere; }
+  li b { white-space: nowrap; color: #f2f4f7; }
+  li.none, li.none b { color: #a9b1bf; font-weight: 400; }
+</style>
+</head>
+<body>
+  <section>
+    <h2 data-i18n="display"></h2>
+    <div class="field">
+      <label for="device" data-i18n="device"></label>
+      <select id="device"></select>
+    </div>
+    <div class="field" id="intervalField">
+      <label for="interval" data-i18n="interval"></label>
+      <select id="interval"></select>
+    </div>
+    <label class="check"><input type="checkbox" id="showName"> <span data-i18n="show_name"></span></label>
+  </section>
+  <section>
+    <h2 data-i18n="ranges"></h2>
+    <div class="range"><input type="color" id="colorLow"><span data-i18n="upto"></span><input type="number" id="low" min="1" max="98"> %</div>
+    <div class="range"><input type="color" id="colorMid"><span data-i18n="upto"></span><input type="number" id="mid" min="2" max="99"> %</div>
+    <div class="range"><input type="color" id="colorHigh"><span data-i18n="above"></span></div>
+  </section>
+  <section>
+    <h2 data-i18n="devices"></h2>
+    <ul id="devices"></ul>
+    <button id="rescan" data-i18n="rescan"></button>
+    <div id="status" class="status" role="status"></div>
+  </section>
+
+<script>
+// Sprachen wie in OpenDeck (translations/): en, de, ko, pt_BR, sv, uk. Fallback: en.
+const I18N = {
+  en: { device: 'Device', all_devices: 'All, switch between them', not_connected: 'not connected',
+        st_pinned: 'This key always shows the selected device. Pressing it refreshes the battery level.',
+        display: 'Display', interval: 'Switch automatically', off: 'Off (key press only)', every: 'Every {n} s', ranges: 'Colour ranges', upto: 'up to', above: 'above',
+        show_name: 'Show device name', devices: 'Connected devices', rescan: 'Search again', no_battery: 'no readable battery',
+        st_searching: 'Searching…', st_error: 'Bluetooth could not be queried', st_empty: 'No connected Bluetooth device',
+        st_ok: 'Only devices with a readable battery appear on the key.',
+        mouse: 'Mouse', keyboard: 'Keyboard', headset: 'Headset', gamepad: 'Gamepad', speaker: 'Speaker', phone: 'Phone', watch: 'Watch', pen: 'Pen', other: 'Bluetooth' },
+  de: { device: 'Gerät', all_devices: 'Alle, durchschalten', not_connected: 'nicht verbunden',
+        st_pinned: 'Dieser Button zeigt immer das gewählte Gerät. Drücken liest den Akkustand neu ein.',
+        display: 'Anzeige', interval: 'Automatisch umschalten', off: 'Aus (nur per Tastendruck)', every: 'Alle {n} s', ranges: 'Farbbereiche', upto: 'bis', above: 'darüber',
+        show_name: 'Gerätename anzeigen', devices: 'Verbundene Geräte', rescan: 'Neu suchen', no_battery: 'kein Akku lesbar',
+        st_searching: 'Suche…', st_error: 'Bluetooth konnte nicht abgefragt werden', st_empty: 'Kein Bluetooth-Gerät verbunden',
+        st_ok: 'Auf dem Button erscheinen nur Geräte mit lesbarem Akku.',
+        mouse: 'Maus', keyboard: 'Tastatur', headset: 'Headset', gamepad: 'Gamepad', speaker: 'Lautsprecher', phone: 'Telefon', watch: 'Uhr', pen: 'Stift', other: 'Bluetooth' },
+  ko: { device: '기기', all_devices: '모두 (차례로 전환)', not_connected: '연결되지 않음',
+        st_pinned: '이 키는 항상 선택한 기기를 표시합니다. 누르면 배터리 잔량을 새로 읽습니다.',
+        display: '표시', interval: '자동 전환', off: '끄기 (키를 눌러서만)', every: '{n}초마다', ranges: '색상 범위', upto: '이하', above: '초과',
+        show_name: '기기 이름 표시', devices: '연결된 기기', rescan: '다시 검색', no_battery: '배터리를 읽을 수 없음',
+        st_searching: '검색 중…', st_error: '블루투스를 조회할 수 없습니다', st_empty: '연결된 블루투스 기기가 없습니다',
+        st_ok: '배터리를 읽을 수 있는 기기만 키에 표시됩니다.',
+        mouse: '마우스', keyboard: '키보드', headset: '헤드셋', gamepad: '게임패드', speaker: '스피커', phone: '전화', watch: '시계', pen: '펜', other: '블루투스' },
+  pt_BR: { device: 'Dispositivo', all_devices: 'Todos, alternando', not_connected: 'não conectado',
+        st_pinned: 'Esta tecla mostra sempre o dispositivo escolhido. Pressioná-la atualiza o nível da bateria.',
+        display: 'Exibição', interval: 'Alternar automaticamente', off: 'Desligado (só ao pressionar)', every: 'A cada {n} s', ranges: 'Faixas de cor', upto: 'até', above: 'acima',
+        show_name: 'Mostrar nome do dispositivo', devices: 'Dispositivos conectados', rescan: 'Buscar novamente', no_battery: 'bateria não legível',
+        st_searching: 'Buscando…', st_error: 'Não foi possível consultar o Bluetooth', st_empty: 'Nenhum dispositivo Bluetooth conectado',
+        st_ok: 'Só dispositivos com bateria legível aparecem na tecla.',
+        mouse: 'Mouse', keyboard: 'Teclado', headset: 'Headset', gamepad: 'Controle', speaker: 'Alto-falante', phone: 'Telefone', watch: 'Relógio', pen: 'Caneta', other: 'Bluetooth' },
+  sv: { device: 'Enhet', all_devices: 'Alla, växla mellan dem', not_connected: 'inte ansluten',
+        st_pinned: 'Knappen visar alltid den valda enheten. Ett tryck läser av batterinivån igen.',
+        display: 'Visning', interval: 'Växla automatiskt', off: 'Av (endast knapptryck)', every: 'Var {n}:e s', ranges: 'Färgintervall', upto: 'upp till', above: 'över',
+        show_name: 'Visa enhetsnamn', devices: 'Anslutna enheter', rescan: 'Sök igen', no_battery: 'inget läsbart batteri',
+        st_searching: 'Söker…', st_error: 'Bluetooth kunde inte läsas', st_empty: 'Ingen Bluetooth-enhet ansluten',
+        st_ok: 'Endast enheter med läsbart batteri visas på knappen.',
+        mouse: 'Mus', keyboard: 'Tangentbord', headset: 'Headset', gamepad: 'Handkontroll', speaker: 'Högtalare', phone: 'Telefon', watch: 'Klocka', pen: 'Penna', other: 'Bluetooth' },
+  uk: { device: 'Пристрій', all_devices: 'Усі, по черзі', not_connected: 'не підключено',
+        st_pinned: 'Ця кнопка завжди показує вибраний пристрій. Натискання оновлює рівень заряду.',
+        display: 'Відображення', interval: 'Перемикати автоматично', off: 'Вимкнено (лише натисканням)', every: 'Кожні {n} с', ranges: 'Діапазони кольорів', upto: 'до', above: 'вище',
+        show_name: 'Показувати назву пристрою', devices: 'Підключені пристрої', rescan: 'Шукати знову', no_battery: 'заряд недоступний',
+        st_searching: 'Пошук…', st_error: 'Не вдалося опитати Bluetooth', st_empty: 'Немає підключених пристроїв Bluetooth',
+        st_ok: 'На кнопці з’являються лише пристрої з доступним рівнем заряду.',
+        mouse: 'Миша', keyboard: 'Клавіатура', headset: 'Гарнітура', gamepad: 'Геймпад', speaker: 'Динамік', phone: 'Телефон', watch: 'Годинник', pen: 'Перо', other: 'Bluetooth' },
+};
+// Wie in src/settings.rs
+const DEFAULTS = { device: '', deviceName: '', deviceKind: '', interval: 0, low: 20, mid: 50, colorLow: '#f97066', colorMid: '#fdb022', colorHigh: '#32d583', showName: true };
+const INTERVALS = [3, 5, 10, 15, 30, 60];
+
+function pickLang(code) {
+  const base = String(code || '').toLowerCase().replace('-', '_').split('_')[0];
+  return { de: 'de', ko: 'ko', pt: 'pt_BR', sv: 'sv', uk: 'uk' }[base] || 'en';
+}
+let T = I18N.en;
+const $ = id => document.getElementById(id);
+const tr = (k, vars = {}) => (T[k] || I18N.en[k] || k).replace(/\{(\w+)\}/g, (_, n) => vars[n] ?? '');
+
+let ws, ctx, action, settings = { ...DEFAULTS }, found = [], listed = '';
+
+function applyLang(code) {
+  const l = pickLang(code);
+  T = I18N[l];
+  document.documentElement.lang = l.replace('_', '-');
+  document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = tr(e.dataset.i18n); });
+  $('interval').replaceChildren(new Option(tr('off'), 0), ...INTERVALS.map(n => new Option(tr('every', { n }), n)));
+}
+
+// Auswahl aus den verbundenen Geräten; das angepinnte bleibt auch getrennt wählbar.
+function fillDevices() {
+  const items = found.map(d => ({ id: d.id, name: d.name, kind: d.kind, note: d.battery === null ? tr('no_battery') : '' }));
+  if (settings.device && !items.some(d => d.id === settings.device)) {
+    items.push({ id: settings.device, name: settings.deviceName, kind: settings.deviceKind, note: tr('not_connected') });
+  }
+  // Nur bei Änderungen neu aufbauen, sonst schließt sich die offene Liste bei jeder Abfrage.
+  const key = JSON.stringify([tr('all_devices'), items]);
+  if (key !== listed) {
+    listed = key;
+    $('device').replaceChildren(new Option(tr('all_devices'), ''), ...items.map(d => {
+      const o = new Option(d.name + ' (' + tr(d.kind) + ')' + (d.note ? ', ' + d.note : ''), d.id);
+      o.dataset.name = d.name;
+      o.dataset.kind = d.kind;
+      return o;
+    }));
+  }
+  $('device').value = settings.device;
+  $('intervalField').hidden = !!settings.device;
+}
+
+function fill() {
+  fillDevices();
+  $('interval').value = settings.interval;
+  for (const k of ['low', 'mid', 'colorLow', 'colorMid', 'colorHigh']) $(k).value = settings[k];
+  $('showName').checked = settings.showName;
+}
+
+function connectElgatoStreamDeckSocket(port, inUUID, registerEvent, info, actionInfo) {
+  ctx = inUUID;
+  let lang = navigator.language;
+  try { lang = JSON.parse(info).application.language || lang; } catch (e) {}
+  const ai = JSON.parse(actionInfo);
+  action = ai.action;
+  settings = { ...DEFAULTS, ...ai.payload.settings };
+  applyLang(lang);
+  fill();
+  ws = new WebSocket('ws://127.0.0.1:' + port);
+  ws.onopen = () => {
+    ws.send(JSON.stringify({ event: registerEvent, uuid: ctx }));
+    ask('devices');
+    setInterval(() => ask('devices'), 2000);
+  };
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.event === 'sendToPropertyInspector') showDevices(m.payload);
+  };
+}
+
+function ask(cmd) {
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ event: 'sendToPlugin', action, context: ctx, payload: { cmd } }));
+}
+
+function showDevices(p) {
+  if (p.status === 'ok') found = p.devices;
+  fillDevices();
+  $('devices').replaceChildren(...p.devices.map(d => {
+    const li = document.createElement('li');
+    const name = document.createElement('span');
+    const value = document.createElement('b');
+    const known = d.battery !== null;
+    li.className = known ? '' : 'none';
+    name.className = 'name';
+    name.textContent = d.name + ' (' + tr(d.kind) + ')';
+    value.textContent = known ? d.battery + ' %' : tr('no_battery');
+    li.append(name, value);
+    return li;
+  }));
+  $('status').className = 'status ' + (p.status === 'error' ? 'fail' : p.status === 'ok' && p.devices.length ? 'ok' : '');
+  $('status').textContent = tr('st_' + (p.status !== 'ok' ? p.status : !p.devices.length ? 'empty' : settings.device ? 'pinned' : 'ok'));
+}
+
+function save() {
+  const num = (id, min, max) => Math.min(max, Math.max(min, Math.round(+$(id).value) || DEFAULTS[id]));
+  const low = num('low', 1, 98);
+  const pin = $('device').selectedOptions[0];
+  settings = {
+    device: $('device').value, deviceName: pin?.dataset.name || '', deviceKind: pin?.dataset.kind || '',
+    interval: +$('interval').value, low, mid: num('mid', low + 1, 99),
+    colorLow: $('colorLow').value, colorMid: $('colorMid').value, colorHigh: $('colorHigh').value,
+    showName: $('showName').checked,
+  };
+  fill();
+  ws.send(JSON.stringify({ event: 'setSettings', context: ctx, payload: settings }));
+}
+document.querySelectorAll('select, input').forEach(e => e.addEventListener('change', save));
+$('rescan').addEventListener('click', () => ask('rescan'));
+applyLang(navigator.language);
+</script>
+</body>
+</html>

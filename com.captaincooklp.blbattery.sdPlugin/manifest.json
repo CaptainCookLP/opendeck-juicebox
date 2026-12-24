@@ -1,0 +1,43 @@
+{
+  "Name": "JuiceBox",
+  "Version": "0.3.0.0",
+  "Author": "CaptainCookLP",
+  "Description": "Zeigt den Akkustand verbundener Bluetooth-Geräte auf einem Button.",
+  "UUID": "com.captaincooklp.blbattery",
+  "Icon": "icons/plugin",
+  "Category": "JuiceBox",
+  "CategoryIcon": "icons/plugin",
+  "CodePath": "blbattery.exe",
+  "CodePathWin": "blbattery.exe",
+  "CodePathLin": "blbattery",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "6.4"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    },
+    {
+      "Platform": "linux"
+    }
+  ],
+  "Actions": [
+    {
+      "UUID": "com.captaincooklp.blbattery.battery",
+      "Name": "Bluetooth-Akku",
+      "Tooltip": "Zeigt den Akkustand. Drücken: nächstes Gerät.",
+      "Icon": "icons/action",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/index.html",
+      "States": [
+        {
+          "Image": "icons/action"
+        }
+      ]
+    }
+  ]
+}

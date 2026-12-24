@@ -1,0 +1,8 @@
+{
+  "Name": "JuiceBox",
+  "Description": "Visar batterinivån för anslutna Bluetooth-enheter på en knapp.",
+  "com.captaincooklp.blbattery.battery": {
+    "Name": "Bluetooth-batteri",
+    "Tooltip": "Visar batterinivån. Tryck: nästa enhet."
+  }
+}
