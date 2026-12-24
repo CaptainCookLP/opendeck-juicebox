@@ -1,4 +1,4 @@
 /target
 *.zip
-com.captaincooklp.blbattery.sdPlugin/blbattery.exe
-com.captaincooklp.blbattery.sdPlugin/blbattery
+io.github.captaincooklp.juicebox.sdPlugin/blbattery.exe
+io.github.captaincooklp.juicebox.sdPlugin/blbattery

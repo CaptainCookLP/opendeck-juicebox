@@ -8,7 +8,7 @@ use std::process::{Child, Command, Stdio};
 use std::time::Duration;
 use tungstenite::{accept, Message, WebSocket};
 
-const ACTION: &str = "com.captaincooklp.blbattery.battery";
+const ACTION: &str = "io.github.captaincooklp.juicebox.battery";
 
 struct Kill(Child);
 impl Drop for Kill {

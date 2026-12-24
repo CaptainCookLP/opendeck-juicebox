@@ -1,7 +1,7 @@
 {
   "Name": "JuiceBox",
   "Description": "Shows the battery level of connected Bluetooth devices on a key.",
-  "com.captaincooklp.blbattery.battery": {
+  "io.github.captaincooklp.juicebox.battery": {
     "Name": "Bluetooth battery",
     "Tooltip": "Shows the battery level. Press: next device."
   }

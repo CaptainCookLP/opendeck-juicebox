@@ -1,7 +1,7 @@
-"com.captaincooklp.blbattery": {
+"io.github.captaincooklp.juicebox": {
   "name": "JuiceBox",
   "author": "CaptainCookLP",
-  "repository": "https://github.com/CaptainCookLP/opendeck",
+  "repository": "https://github.com/CaptainCookLP/opendeck-juicebox",
   "description": "Shows the battery level of connected Bluetooth devices on a key (Windows and Linux)",
   "flags": { "ai_assisted": true }
 }

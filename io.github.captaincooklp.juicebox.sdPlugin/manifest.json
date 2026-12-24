@@ -1,9 +1,9 @@
 {
   "Name": "JuiceBox",
-  "Version": "0.3.0.0",
+  "Version": "0.4.0.0",
   "Author": "CaptainCookLP",
   "Description": "Zeigt den Akkustand verbundener Bluetooth-Geräte auf einem Button.",
-  "UUID": "com.captaincooklp.blbattery",
+  "UUID": "io.github.captaincooklp.juicebox",
   "Icon": "icons/plugin",
   "Category": "JuiceBox",
   "CategoryIcon": "icons/plugin",
@@ -25,7 +25,7 @@
   ],
   "Actions": [
     {
-      "UUID": "com.captaincooklp.blbattery.battery",
+      "UUID": "io.github.captaincooklp.juicebox.battery",
       "Name": "Bluetooth-Akku",
       "Tooltip": "Zeigt den Akkustand. Drücken: nächstes Gerät.",
       "Icon": "icons/action",

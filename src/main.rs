@@ -17,7 +17,7 @@ use std::net::TcpStream;
 use std::time::{Duration, Instant};
 use tungstenite::{stream::MaybeTlsStream, Message, WebSocket};
 
-const ACTION_UUID: &str = "com.captaincooklp.blbattery.battery";
+const ACTION_UUID: &str = "io.github.captaincooklp.juicebox.battery";
 const SCAN_INTERVAL: Duration = Duration::from_secs(10);
 
 struct Button {

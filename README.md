@@ -1,6 +1,6 @@
 # JuiceBox
 
-*Formerly BLBattery. The folder, tags and plugin ID keep the old name.*
+*Formerly BLBattery. The folder and tags keep the old name. It has a new plugin ID since v0.4.0, so OpenDeck treats it as a new plugin: add its actions to your keys again, then remove the old version.*
 
 OpenDeck plugin for Windows and Linux: a key shows the battery level of your connected Bluetooth devices, with a matching icon, a color-coded percentage, a bar and the device name.
 
